@@ -87,6 +87,19 @@ The brain of the system. A single CLAUDE.md that:
 |------|---------|
 | `permissions.md` | Permission levels (read-only / draft / execute), cost thresholds, deploy rules |
 | `policies.md` | Security, quality, cost management, development process, compliance policies |
+| `daily-plan.md` | How unattended departments work from one plan per day |
+
+### Unattended Departments (`org/`, `scripts/`) — optional
+
+Let departments work without you in the loop, with guardrails:
+
+- **One YAML per department** (`org/*.yaml`): which agent is the brain, model and effort, allowed and denied tools, a time limit per run, and acceptance criteria (`quality_gate`)
+- **Daily plan** (`.company/daily-plan/YYYY-MM-DD.md`): `scripts/run-department.sh <dept>` hands each department its next task from today's plan. Nothing outside the plan is done
+- **Independent quality gate:** when a department marks a task done, a separate read-only agent that never saw the worker's conversation checks the real deliverable. A first failure sends the task back once with the reason; a second marks it failed
+- **Collaboration:** write `(after: #3)` in a task and it waits until task #3 is done (Engineering builds, then Marketing announces)
+- **Audit log:** every run and verdict goes to `.company/scripts/logs/events.jsonl`
+
+Run `scripts/run-department.sh` from cron or launchd. Requires Python 3 with PyYAML. Details: `org/README.md`, `steering/daily-plan.md`.
 
 ### Setup Script (`setup.sh`)
 

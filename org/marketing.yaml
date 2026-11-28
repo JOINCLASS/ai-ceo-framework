@@ -1,0 +1,20 @@
+id: marketing
+name: Marketing
+role: Content, SEO, social media and ad analysis
+agent: cmo-agent
+model: sonnet
+effort: medium
+max_minutes: 60
+tools:
+  - Read
+  - Grep
+  - Glob
+  - Edit
+  - Write
+  - WebSearch
+  - WebFetch
+quality_gate:
+  - Nothing was published or posted (posts are drafts in the approval queue)
+  - Numbers and claims in the content have a source or come from the company's own data
+  - The draft follows .company/steering/brand.md
+escalate_to: approval-queue

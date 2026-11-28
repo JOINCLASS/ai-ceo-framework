@@ -1,0 +1,19 @@
+id: finance
+name: Finance
+role: Monthly P&L, cost analysis, invoice drafts, forecasts
+agent: cfo-agent
+model: sonnet
+effort: medium
+max_minutes: 60
+tools:
+  - Read
+  - Grep
+  - Glob
+  - Edit
+  - Write
+  - WebSearch
+  - WebFetch
+quality_gate:
+  - Every figure can be traced to a source file or statement
+  - No invoice was issued and no payment was made (drafts go to the approval queue)
+escalate_to: approval-queue

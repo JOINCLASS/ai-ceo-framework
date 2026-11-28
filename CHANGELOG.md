@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Unattended departments (optional).** `org/*.yaml` defines each department's agent, model, effort,
+  allowed/denied tools, a per-run time limit and acceptance criteria. `scripts/run-department.sh <dept>`
+  hands the department its next task from today's plan (`steering/daily-plan.md`)
+- **Independent quality gate** (`scripts/lib/quality-gate.sh`). A read-only agent that never saw the
+  worker's conversation checks each task marked done against the real deliverable. One send-back with the
+  reason, then failed
+- **Collaboration between departments.** `(after: #3)` in a plan row waits for row #3; if #3 fails, the row is skipped
+- Audit log of every run and gate verdict in `.company/scripts/logs/events.jsonl`
+- `setup.sh` installs `org/` and `scripts/` into `.company/`
+
+### Changed
+- CTO, CSO, CMO, CFO, Legal and Publisher agents can use `Glob`, `WebSearch` and `WebFetch`
+  (agents run with `--agent` are limited to the tools in their frontmatter)
+
 ### Fixed
 - **Skills were never loaded.** Claude Code reads skills as `skills/<name>/SKILL.md`
   directories, but the framework shipped them as flat `.md` files and `setup.sh`

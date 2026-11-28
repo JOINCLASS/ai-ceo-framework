@@ -7,6 +7,9 @@ tools:
   - Edit
   - Bash
   - Grep
+  - Glob
+  - WebSearch
+  - WebFetch
 ---
 
 # Publishing Director Agent

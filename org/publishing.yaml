@@ -1,0 +1,21 @@
+id: publishing
+name: Publishing
+role: Plan, write and quality-check books; prepare files for each channel
+agent: publisher-agent
+model: sonnet
+effort: medium
+max_minutes: 90
+tools:
+  - Read
+  - Grep
+  - Glob
+  - Edit
+  - Write
+  - Bash
+  - WebSearch
+  - WebFetch
+quality_gate:
+  - Published book text was not changed unless the task says so
+  - Generated files (EPUB, cover) exist at the path written in the result
+  - Nothing was uploaded or published (publishing goes to the approval queue)
+escalate_to: approval-queue

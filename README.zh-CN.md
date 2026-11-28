@@ -87,6 +87,19 @@ AI-CEO Framework 正在运营一家真实的公司。以下是截至 2026-11-11 
 |------|------|
 | `permissions.md` | 权限级别（read-only / draft / execute）、成本阈值、部署规则 |
 | `policies.md` | 安全、质量、成本管理、开发流程、合规等制度 |
+| `daily-plan.md` | 无人值守部门按每日计划工作的规则 |
+
+### 无人值守部门（`org/`、`scripts/`）— 可选
+
+在你不盯着的时候，让部门在护栏之内推进工作：
+
+- **每个部门一个 YAML**（`org/*.yaml`）：作为大脑的智能体、模型与 effort、允许与禁止的工具、单次运行的时间上限，以及验收标准（`quality_gate`）
+- **每日计划**（`.company/daily-plan/YYYY-MM-DD.md`）：`scripts/run-department.sh <部门>` 从今天的计划中为每个部门分配下一项任务。计划之外的事不做
+- **独立的质量关卡：** 部门把任务标记为 done 后，由一个没看过执行者对话的只读智能体检查实际成果。第一次不合格会附理由退回一次，第二次标记为 failed
+- **部门协作：** 在任务中写 `(after: #3)`，它会等到 #3 完成后再开始（开发部先做，市场部再发布）
+- **审计日志：** 所有运行与判定都记录在 `.company/scripts/logs/events.jsonl`
+
+`scripts/run-department.sh` 由 cron 或 launchd 启动。需要安装了 PyYAML 的 Python 3。详见 `org/README.md` 和 `steering/daily-plan.md`。
 
 ### 安装脚本（`setup.sh`）
 

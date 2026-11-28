@@ -1,0 +1,3 @@
+- Commit only the files you changed for this task (`git add <files>`, never `git add -A`).
+- Do not push unless the approval queue shows the change as approved. Never force-push or delete branches.
+- After a push, open the public page and confirm the change is visible; write the URL in the result column.
