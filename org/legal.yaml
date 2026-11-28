@@ -1,0 +1,19 @@
+id: legal
+name: Legal
+role: Contract review, terms and privacy policy, compliance checks
+agent: legal-agent
+model: sonnet
+effort: medium
+max_minutes: 60
+tools:
+  - Read
+  - Grep
+  - Glob
+  - Edit
+  - Write
+  - WebSearch
+  - WebFetch
+quality_gate:
+  - Each finding cites the clause or law it is based on
+  - Nothing was signed, sent or published
+escalate_to: approval-queue

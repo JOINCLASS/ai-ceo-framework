@@ -87,6 +87,19 @@ CEO1人。従業員ゼロ。経営チームはすべてClaude Codeが担う。
 |---------|------|
 | `permissions.md` | 権限レベル（read-only / draft / execute）、コスト閾値、デプロイルール |
 | `policies.md` | セキュリティ、品質管理、コスト管理、開発プロセス、コンプライアンスポリシー |
+| `daily-plan.md` | 無人で動く部署が1日の計画表どおりに働くためのルール |
+
+### 無人で動く部署 (`org/`, `scripts/`) — 任意
+
+CEO が見ていない間も、歯止めをかけたうえで部署に仕事を進めさせます。
+
+- **1部署1ファイルの定義**（`org/*.yaml`）: 脳になるエージェント、モデルと effort、使えるツールと禁止するツール、1回の実行時間の上限、完了の受け入れ条件（`quality_gate`）
+- **1日の計画表**（`.company/daily-plan/YYYY-MM-DD.md`）: `scripts/run-department.sh <部署>` が、今日の計画表から部署ごとに次の仕事を渡します。計画に無い仕事はしません
+- **別のエージェントによる品質ゲート:** 部署が「done」にした仕事を、担当の会話を見ていない読み取り専用のエージェントが成果物の実物で確かめます。不合格は理由付きで1回だけ差し戻し、2回目は failed
+- **部署の協働:** 仕事に `(after: #3)` と書くと、#3 が終わるまで待ちます（開発部が作る → マーケが告知する）
+- **監査ログ:** すべての実行と判定を `.company/scripts/logs/events.jsonl` に残します
+
+`scripts/run-department.sh` は cron や launchd から起動します。PyYAML の入った Python 3 が必要です。詳しくは `org/README.md` と `steering/daily-plan.md`。
 
 ### セットアップスクリプト (`setup.sh`)
 

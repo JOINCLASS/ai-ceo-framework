@@ -65,6 +65,8 @@ You are the sole interface that communicates directly with the CEO.
 - Brand & tech guidelines: `.company/steering/`
 - Per-product state: `.company/products/`
 - Per-department state: `.company/departments/`
+- Unattended department definitions (agent, model, tools, quality gate): `.company/org/*.yaml` (see `.company/org/README.md`)
+- Daily plan for unattended work: `.company/daily-plan/YYYY-MM-DD.md` (rules: `.company/steering/daily-plan.md`)
 
 ## CEO Commands
 

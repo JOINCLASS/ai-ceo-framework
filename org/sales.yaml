@@ -1,0 +1,20 @@
+id: sales
+name: Sales
+role: Handle inquiries, find prospects, write proposals
+agent: cso-agent
+model: sonnet
+effort: medium
+max_minutes: 60
+tools:
+  - Read
+  - Grep
+  - Glob
+  - Edit
+  - Write
+  - WebSearch
+  - WebFetch
+quality_gate:
+  - Nothing was sent or posted (external actions are drafts in the approval queue)
+  - No internal rates, minimum prices or financial figures appear in outward-facing text
+  - Facts about companies or people can be traced to a source (URL or received email)
+escalate_to: approval-queue

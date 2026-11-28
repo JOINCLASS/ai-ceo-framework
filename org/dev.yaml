@@ -1,0 +1,26 @@
+# Department definition (one file per department). Field reference: org/README.md
+id: dev
+name: Engineering
+role: Build and fix the products; ship approved changes
+agent: cto-agent              # the brain: .claude/agents/cto-agent.md
+model: opus
+effort: medium
+max_minutes: 90               # stop the run after this (safety valve for unattended runs)
+tools:
+  - Read
+  - Grep
+  - Glob
+  - Edit
+  - Write
+  - Bash
+  - WebSearch
+  - WebFetch
+deny:
+  - "Bash(git push --force:*)"
+  - "Bash(git push -f:*)"
+rules: rules/dev.md           # department-specific instructions
+quality_gate:
+  - The changed files stay within the scope of the task (no unrelated files touched)
+  - Test or verification results are kept as a deliverable (not just "checked" in prose)
+  - Anything deployed or pushed was approved in the approval queue first
+escalate_to: approval-queue   # unclear decisions, external actions and spending go to the approval queue

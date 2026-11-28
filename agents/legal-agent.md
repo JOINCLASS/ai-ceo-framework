@@ -6,6 +6,9 @@ tools:
   - Write
   - Edit
   - Grep
+  - Glob
+  - WebSearch
+  - WebFetch
 ---
 
 # General Counsel Agent

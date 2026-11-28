@@ -87,6 +87,9 @@ mkdir -p .company/departments/publishing
 mkdir -p .company/departments/consulting
 mkdir -p .company/departments/tax
 mkdir -p .company/decisions
+mkdir -p .company/daily-plan
+mkdir -p .company/org
+mkdir -p .company/scripts
 
 echo "  [OK] Directory structure created"
 
@@ -106,6 +109,10 @@ cp -R "$SCRIPT_DIR/skills/"* .claude/skills/
 
 # Copy steering files
 cp "$SCRIPT_DIR/steering/"*.md .company/steering/
+
+# Copy department definitions and the unattended runner (optional; see org/README.md)
+cp -R "$SCRIPT_DIR/org/"* .company/org/
+cp -R "$SCRIPT_DIR/scripts/"* .company/scripts/
 
 echo "  [OK] Framework files copied"
 
