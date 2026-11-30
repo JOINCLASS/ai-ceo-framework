@@ -101,6 +101,19 @@ CEO が見ていない間も、歯止めをかけたうえで部署に仕事を�
 
 `scripts/run-department.sh` は cron や launchd から起動します。PyYAML の入った Python 3 が必要です。詳しくは `org/README.md` と `steering/daily-plan.md`。
 
+### オフィス画面 (`office/`) — 任意
+
+各部署がいま何をしているか（作業中・許可待ち・完了・エラー）を3Dのオフィスでリアルタイムに表示します。Claude Code のフックで動き、`.company/scripts/logs/events.jsonl` も読むので、無人実行や品質ゲートの判定（合格のチェック・差し戻し）もその場で表示されます。読み取り専用の **Today** パネルで今日の計画と承認待ちを確認できます。
+
+```bash
+node office/server.mjs          # http://localhost:4317
+node office/server.mjs --demo   # Claude なしで模擬イベントを表示
+```
+
+![オフィス画面](docs/office.png)
+
+Node のファイル1つで依存パッケージなし、標準では localhost のみで待ち受けます。設定とフック: [`office/README.md`](office/README.md)（英語）
+
 ### セットアップスクリプト (`setup.sh`)
 
 5分で完了。スクリプトを実行し、いくつかの質問に答えるだけで、AI-CEO Frameworkが稼働します。
