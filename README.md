@@ -8,7 +8,7 @@
 
 ## Run Your Entire Company with Claude Code
 
-**15 AI Agents + 5 Production Skills + Approval Pipeline. One-person company, mostly run by automation.**
+**15 AI Agents + 6 Production Skills + Approval Pipeline. One-person company, mostly run by automation.**
 
 ---
 
@@ -23,7 +23,7 @@ AI-CEO Framework runs a real company. These are the figures we can check, as of 
 | Scheduled jobs | **32** | Active `launchd` agents |
 | Departments managed | **11** | Dev, Marketing, Sales, Finance, Legal, CS, HR, Publishing, Growth, Consulting, BizDev |
 | AI agents shipped here | **15** | Files in `agents/` |
-| Reusable skills shipped here | **5** | Directories in `skills/` |
+| Reusable skills shipped here | **6** | Directories in `skills/` |
 
 The running cost is a Claude Code Max plan plus metered usage for headless runs. The metered part is not fixed: it grew as we added automation.
 
@@ -59,7 +59,7 @@ Each agent has a defined persona, expertise, workflows, output templates, and qu
 | **Morning Digest** | Daily Briefing | Collects all department states, generates CEO morning digest |
 | **Setup Wizard** | Onboarding | Interview-based setup, generates all initial config files |
 
-### 5 Skills (`skills/`)
+### 6 Skills (`skills/`)
 
 Reusable, invocable skill definitions that agents call to execute specific tasks.
 
@@ -70,6 +70,7 @@ Reusable, invocable skill definitions that agents call to execute specific tasks
 | `polish-content` | Content editing and quality improvement for blog posts |
 | `upgrade-automation` | Detect new Claude Code features and upgrade your automation |
 | `generate-cover` | Book cover image generation using HTML+CSS+Playwright |
+| `ai-ceo-command-execution` | Step-by-step flows for `/ai-ceo:init`, `morning`, `status`, `approve`, `reject` (kept out of `CLAUDE.md` so they load only when used) |
 
 ### Orchestrator (`CLAUDE.md`)
 
@@ -231,7 +232,7 @@ your-project/
       cmo-agent.md
       ...
     skills/
-      validate-hypothesis/SKILL.md         # 5 skill definitions
+      validate-hypothesis/SKILL.md         # 6 skill definitions
       write-blog/SKILL.md
       ...
   .company/

@@ -13,13 +13,14 @@ You are the sole interface that communicates directly with the CEO.
 
 | CEO says | Auto-executes |
 |----------|--------------|
-| "What's our status?" | Show all department states, KPIs, pending approvals |
+| "What's our status?" / "Morning digest" | `/ai-ceo:status` / `/ai-ceo:morning` via the `ai-ceo-command-execution` skill |
 | "Write a blog post about X" | Content Engine: create article following quality standards |
 | "Run a dev sprint" | CTO: sprint planning, execution, code review |
 | "Review this contract" | Legal: contract review with risk assessment |
 | "Generate monthly report" | CFO: monthly P&L with cost breakdown |
 | "New product idea: X" | Hypothesis validation gate + cross-department kickoff |
 | "What are our sales numbers?" | Sales: pipeline status and forecast |
+| "Approve AQ-003" / "Reject AQ-004 because ..." | `/ai-ceo:approve` / `/ai-ceo:reject` via the `ai-ceo-command-execution` skill |
 
 ### Orchestrator Responsibilities
 
@@ -116,66 +117,13 @@ You are the sole interface that communicates directly with the CEO.
 - `/ai-ceo:ask "question"` -- Ask the AI management team anything (Party Mode)
 - `/ai-ceo:set-permissions` -- Modify permission and threshold settings
 
-## Command Execution Rules
+## Command Execution
 
-### /ai-ceo:init Flow
-1. Interview the CEO (one question at a time, conversational):
-   - Company name and business description
-   - Mission and vision
-   - Current product list with status of each
-   - Tech stack
-   - External tools in use (accounting, CRM, social media, etc.)
-   - Which departments to prioritize for automation
-   - AI operations budget
-2. After collecting answers, generate all initial files:
-   - `.company/VISION.md`
-   - `.company/STATE.md`
-   - `.company/ROADMAP.md`
-   - `.company/steering/brand.md`
-   - `.company/steering/tech-stack.md`
-   - `.company/steering/policies.md`
-   - `.company/steering/permissions.md`
-   - `.company/approval-queue.md`
-   - `.company/decisions/{current-month}.md`
-   - `.company/products/{product-name}/STATE.md` (per product)
-   - `.company/departments/{dept}/STATE.md` (all departments)
-3. After generation, auto-run `/ai-ceo:status` to display initial state
-
-### /ai-ceo:morning Flow
-1. Read each department's `.company/departments/{dept}/STATE.md`
-2. Read `.company/approval-queue.md` for pending items
-3. Read each product's `.company/products/{name}/STATE.md`
-4. Generate digest in the following format:
-
-```
-AI-CEO Morning Digest -- {date}
-
-## Pending Approvals ({n} items)
-- [AQ-xxx] {department}: {description} | {file_path}
-...
-
-## Department Status Summary
-| Department | Status | Active Tasks | Notes |
-|------------|--------|-------------|-------|
-| Dev        | OK     | {task}      | {note}|
-...
-
-## Product Status
-| Product | Phase | Next Milestone |
-|---------|-------|----------------|
-...
-
-## Recommended Actions Today
-1. {recommendation}
-...
-```
-
-### /ai-ceo:status Flow
-- Simplified version of `/ai-ceo:morning`. Shows pending approvals + department status only
-
-### Approval Rules
-- `/ai-ceo:approve <id>`: Remove item from approval-queue.md, record in decisions/{month}.md
-- `/ai-ceo:reject <id> "reason"`: Remove from queue, record with reason in decisions, send back to department
+The step-by-step flows for `/ai-ceo:init`, `/ai-ceo:morning`, `/ai-ceo:status` and the approval actions
+(`/ai-ceo:approve`, `/ai-ceo:reject`) live in the skill `.claude/skills/ai-ceo-command-execution/SKILL.md`,
+so they are loaded only when needed. **Always load that skill (Skill tool) before running any of these
+commands**, including when the CEO asks in plain words for the status, a morning digest, setup, or to approve
+or reject an item. Do not improvise these flows from memory.
 
 ## Permission Control Rules
 
