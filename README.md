@@ -150,6 +150,27 @@ Every external-facing action (emails, social posts, invoices, deployments) goes 
 
 This prevents AI from sending embarrassing emails or deploying broken code to production.
 
+### Unattended Work with a Quality Gate (optional)
+
+```mermaid
+flowchart LR
+    P["Morning plan"] --> R["run-department.sh"] --> W["Agent works the task"] --> G{"Quality gate\n(separate read-only agent)"}
+    G -->|pass| D["done"]
+    G -->|reject| F1["First reject:\nback to todo with the reason"] --> W
+    G -->|reject again| F2["Second reject:\nfailed"]
+```
+
+1. **A plan** in `.company/daily-plan/YYYY-MM-DD.md` lists 0-3 tasks per department, each with a "done when" condition
+2. **`scripts/run-department.sh <dept>`** (from cron/launchd) gives the department its next task and runs its agent with the model, tools and time limit from `org/<dept>.yaml`
+3. **A separate agent** that never saw the worker's conversation checks the real deliverable against the condition and the department's `quality_gate`
+4. **Rows can depend on each other:** `(after: #3)` waits for row #3
+
+Example cron entry (every 10 minutes, Engineering):
+
+```
+*/10 9-18 * * * cd /path/to/your-project && .company/scripts/run-department.sh dev
+```
+
 ### Hypothesis Validation Gate
 
 Before any new product, ad channel, or significant investment:
@@ -171,26 +192,25 @@ Max 2 retries. If it fails twice, a retreat report is generated. This prevents b
 ### 1. Clone and setup
 
 ```bash
-# Copy the framework to your project
-cp -r ai-ceo-framework-pack/.claude/ your-project/.claude/
-cp ai-ceo-framework-pack/CLAUDE.md your-project/CLAUDE.md
+git clone https://github.com/JOINCLASS/ai-ceo-framework.git
 
-# Run the setup script
+# Run the setup script from your project directory (not inside the framework repo)
 cd your-project
-bash .claude/setup.sh
+bash ../ai-ceo-framework/setup.sh
 ```
+
+The script copies `CLAUDE.md`, `.claude/agents/`, `.claude/skills/` and `.company/` (steering, department definitions, scripts) into your project.
 
 ### 2. Answer setup questions
 
 The script will ask you:
-- Company name
-- Your name (CEO)
-- Business description
-- Products you're building
-- Tech stack
-- External tools (accounting, CRM, etc.)
-- Which departments to prioritize
-- AI budget
+- Company name and your name (required)
+- Monthly AI budget and auto-approve limit per item
+- Accounting, marketing and analytics tools
+- Content paths, publishing platform and target audience
+
+Every question except the first two has a default; press Enter to accept it.
+Then open Claude Code and run `/ai-ceo:init`: it interviews you about your business and products and generates `VISION.md`, `STATE.md`, `ROADMAP.md` and the department and product state files.
 
 ### 3. Start using it
 
@@ -244,6 +264,7 @@ your-project/
       policies.md                    # Company policies
       brand.md                       # Brand guidelines
       tech-stack.md                  # Tech stack conventions
+      daily-plan.md                  # Daily plan rules
     products/
       {product-name}/
         STATE.md                     # Per-product state
@@ -259,6 +280,15 @@ your-project/
       consulting/STATE.md
     decisions/
       {YYYY-MM}.md                   # CEO decision log
+    org/                             # Department definitions (agent, model, tools, quality gate)
+      dev.yaml
+      sales.yaml
+      ...
+    scripts/                         # Unattended runner and quality gate
+      run-department.sh
+      lib/
+    daily-plan/
+      {YYYY-MM-DD}.md                # Today's plan
 ```
 
 ---
@@ -287,7 +317,7 @@ A: All data stays in your local `.company/` directory. Nothing is sent anywhere 
 A: The framework was designed for one-person companies but works for small teams too. The approval pipeline naturally supports a single decision-maker (CEO). For larger teams, you may want to customize the approval flow.
 
 **Q: What if an agent fails?**
-A: Built-in error handling: retry up to 3 times with feedback, then escalate to the CEO via the approval queue. Error logs are written to each department's error-log.md.
+A: Built-in error handling: retry up to 3 times with feedback, then escalate to the CEO via the approval queue. Error logs are written to each department's error-log.md. For unattended runs, a run that exceeds `max_minutes` is stopped and marked failed, and work marked done is checked by the quality gate before it counts.
 
 ---
 

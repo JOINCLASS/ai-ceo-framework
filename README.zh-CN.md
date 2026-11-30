@@ -150,6 +150,27 @@ flowchart TD
 
 这能防止 AI 发出尴尬的邮件，或把有问题的代码部署到生产环境。
 
+### 带质量关卡的无人值守执行（可选）
+
+```mermaid
+flowchart LR
+    P["早上的计划"] --> R["run-department.sh"] --> W["智能体推进任务"] --> G{"质量关卡\n（只读的独立智能体）"}
+    G -->|pass| D["完成"]
+    G -->|reject| F1["第一次不合格：\n附理由退回 todo"] --> W
+    G -->|reject again| F2["第二次不合格：\nfailed"]
+```
+
+1. **计划** `.company/daily-plan/YYYY-MM-DD.md` 为每个部门列出 0-3 项任务，每项都有"完成条件"
+2. **`scripts/run-department.sh <部门>`**（由 cron/launchd 启动）把下一项任务交给部门，并按 `org/<部门>.yaml` 中的模型、工具和时间上限运行智能体
+3. **一个没看过执行者对话的独立智能体**，按完成条件和部门的 `quality_gate` 检查实际成果
+4. **任务之间可以有先后：** 写 `(after: #3)` 就会等 #3 完成
+
+cron 示例（每 10 分钟，开发部）：
+
+```
+*/10 9-18 * * * cd /path/to/your-project && .company/scripts/run-department.sh dev
+```
+
 ### 假设验证关卡
 
 在启动任何新产品、新广告渠道或重大投资之前：
@@ -171,26 +192,25 @@ flowchart TD
 ### 1. 克隆并安装
 
 ```bash
-# 将框架复制到你的项目中
-cp -r ai-ceo-framework-pack/.claude/ your-project/.claude/
-cp ai-ceo-framework-pack/CLAUDE.md your-project/CLAUDE.md
+git clone https://github.com/JOINCLASS/ai-ceo-framework.git
 
-# 运行安装脚本
+# 在你的项目目录中运行安装脚本（不要在框架仓库内运行）
 cd your-project
-bash .claude/setup.sh
+bash ../ai-ceo-framework/setup.sh
 ```
+
+脚本会把 `CLAUDE.md`、`.claude/agents/`、`.claude/skills/` 和 `.company/`（steering、部门定义、脚本）复制到你的项目中。
 
 ### 2. 回答设置问题
 
 脚本会询问你：
-- 公司名称
-- 你的姓名（CEO）
-- 业务描述
-- 正在开发的产品
-- 技术栈
-- 使用的外部工具（记账软件、CRM 等）
-- 优先自动化哪些部门
-- AI 预算
+- 公司名称和你的姓名（必填）
+- 每月 AI 预算和单项自动批准上限
+- 记账、营销和数据分析工具
+- 内容路径、出版平台和目标读者
+
+除前两项外都有默认值，按回车即可采用。
+然后打开 Claude Code 运行 `/ai-ceo:init`：它会询问你的业务和产品，并生成 `VISION.md`、`STATE.md`、`ROADMAP.md` 以及各部门和产品的状态文件。
 
 ### 3. 开始使用
 
@@ -244,6 +264,7 @@ your-project/
       policies.md                    # 公司制度
       brand.md                       # 品牌规范
       tech-stack.md                  # 技术栈约定
+      daily-plan.md                  # 每日计划规则
     products/
       {product-name}/
         STATE.md                     # 单产品状态
@@ -259,6 +280,15 @@ your-project/
       consulting/STATE.md
     decisions/
       {YYYY-MM}.md                   # CEO 决策日志
+    org/                             # 部门定义（智能体、模型、工具、质量关卡）
+      dev.yaml
+      sales.yaml
+      ...
+    scripts/                         # 无人值守执行与质量关卡
+      run-department.sh
+      lib/
+    daily-plan/
+      {YYYY-MM-DD}.md                # 今天的计划
 ```
 
 ---
@@ -287,7 +317,7 @@ your-project/
 答：框架为一人公司设计，但也适用于小型团队。审批流水线天然支持单一决策者（CEO）模式。对于更大的团队，你可能需要自定义审批流程。
 
 **问：智能体失败了怎么办？**
-答：内置错误处理机制：最多重试 3 次并反馈错误信息，然后通过审批队列升级给 CEO。错误日志会写入各部门的 error-log.md。
+答：内置错误处理机制：最多重试 3 次并反馈错误信息，然后通过审批队列升级给 CEO。错误日志会写入各部门的 error-log.md。无人值守执行时，超过 `max_minutes` 的运行会被中止并标记为 failed；标记为 done 的任务要通过质量关卡检查后才算完成。
 
 ---
 

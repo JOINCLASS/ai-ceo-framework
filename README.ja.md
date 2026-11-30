@@ -150,6 +150,27 @@ flowchart TD
 
 これにより、AIが不適切なメールを送ったり、壊れたコードを本番にデプロイすることを防ぎます。
 
+### 品質ゲート付きの無人実行（任意）
+
+```mermaid
+flowchart LR
+    P["朝の計画"] --> R["run-department.sh"] --> W["エージェントが仕事を進める"] --> G{"品質ゲート\n（読み取り専用の別エージェント）"}
+    G -->|pass| D["完了"]
+    G -->|reject| F1["1回目の不合格:\n理由付きで todo に戻す"] --> W
+    G -->|reject again| F2["2回目の不合格:\nfailed"]
+```
+
+1. **計画表** `.company/daily-plan/YYYY-MM-DD.md` に、部署ごとに0〜3件の仕事を「完了条件」付きで書く
+2. **`scripts/run-department.sh <部署>`**（cron・launchd から起動）が部署に次の仕事を渡し、`org/<部署>.yaml` のモデル・ツール・時間上限でエージェントを動かす
+3. **担当の会話を見ていない別のエージェント**が、完了条件と部署の `quality_gate` で成果物の実物を確かめる
+4. **行どうしの前後関係:** `(after: #3)` と書くと #3 を待つ
+
+cron の例（10分おき、開発部）:
+
+```
+*/10 9-18 * * * cd /path/to/your-project && .company/scripts/run-department.sh dev
+```
+
 ### 仮説検証ゲート
 
 新しいプロダクト、広告チャネル、大きな投資を行う前に:
@@ -171,26 +192,25 @@ flowchart TD
 ### 1. クローンとセットアップ
 
 ```bash
-# フレームワークをあなたのプロジェクトにコピー
-cp -r ai-ceo-framework-pack/.claude/ your-project/.claude/
-cp ai-ceo-framework-pack/CLAUDE.md your-project/CLAUDE.md
+git clone https://github.com/JOINCLASS/ai-ceo-framework.git
 
-# セットアップスクリプトを実行
+# あなたのプロジェクトのディレクトリでセットアップスクリプトを実行（フレームワークのリポジトリ内では実行しない）
 cd your-project
-bash .claude/setup.sh
+bash ../ai-ceo-framework/setup.sh
 ```
+
+スクリプトが `CLAUDE.md`、`.claude/agents/`、`.claude/skills/`、`.company/`（steering・部署の定義・スクリプト）をプロジェクトにコピーします。
 
 ### 2. セットアップの質問に回答
 
 スクリプトから以下の質問がされます:
-- 会社名
-- あなたの名前（CEO）
-- 事業内容
-- 開発中のプロダクト
-- 技術スタック
-- 外部ツール（会計ソフト、CRMなど）
-- 優先的に自動化したい部門
-- AI関連の予算
+- 会社名とあなたの名前（必須）
+- 月のAI予算と、1件あたりの自動承認の上限
+- 会計・マーケティング・アクセス解析のツール
+- コンテンツの置き場所、出版先、対象読者
+
+最初の2つ以外は初期値があり、Enter でそのまま使えます。
+そのあと Claude Code を開いて `/ai-ceo:init` を実行してください。事業とプロダクトについて質問され、`VISION.md`・`STATE.md`・`ROADMAP.md` と各部門・プロダクトの状態ファイルが作られます。
 
 ### 3. 使い始める
 
@@ -244,6 +264,7 @@ your-project/
       policies.md                    # 会社ポリシー
       brand.md                       # ブランドガイドライン
       tech-stack.md                  # 技術スタック規約
+      daily-plan.md                  # 1日の計画のルール
     products/
       {product-name}/
         STATE.md                     # プロダクト別状態
@@ -259,6 +280,15 @@ your-project/
       consulting/STATE.md
     decisions/
       {YYYY-MM}.md                   # CEO意思決定ログ
+    org/                             # 部署の定義（エージェント・モデル・ツール・品質ゲート）
+      dev.yaml
+      sales.yaml
+      ...
+    scripts/                         # 無人実行と品質ゲート
+      run-department.sh
+      lib/
+    daily-plan/
+      {YYYY-MM-DD}.md                # 今日の計画表
 ```
 
 ---
@@ -287,7 +317,7 @@ A: すべてのデータはローカルの `.company/` ディレクトリに保�
 A: フレームワークはひとり会社向けに設計されていますが、少人数のチームでも問題なく使えます。承認パイプラインは単一の意思決定者（CEO）を前提としています。大規模なチームの場合は、承認フローのカスタマイズが必要かもしれません。
 
 **Q: エージェントが失敗したらどうなりますか？**
-A: エラーハンドリングが組み込まれています。フィードバック付きで最大3回リトライし、それでも失敗した場合は承認キュー経由でCEOにエスカレーションされます。エラーログは各部門の error-log.md に記録されます。
+A: エラーハンドリングが組み込まれています。フィードバック付きで最大3回リトライし、それでも失敗した場合は承認キュー経由でCEOにエスカレーションされます。エラーログは各部門の error-log.md に記録されます。無人実行では、`max_minutes` を超えた実行は打ち切って failed にし、done にした仕事は品質ゲートの確認を通ってはじめて完了と認められます。
 
 ---
 
