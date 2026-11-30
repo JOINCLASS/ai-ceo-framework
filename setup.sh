@@ -114,6 +114,10 @@ cp "$SCRIPT_DIR/steering/"*.md .company/steering/
 cp -R "$SCRIPT_DIR/org/"* .company/org/
 cp -R "$SCRIPT_DIR/scripts/"* .company/scripts/
 
+# Copy the office screen (optional live view; see office/README.md). The token file is never copied.
+mkdir -p office
+cp "$SCRIPT_DIR/office/"{server.mjs,index.html,README.md,claude-settings-hooks.json,.gitignore} office/
+
 echo "  [OK] Framework files copied"
 
 # Replace placeholders only in framework-generated files (not user's existing files)
@@ -195,5 +199,8 @@ echo "  Or just talk naturally:"
 echo '     "What'"'"'s our status?"'
 echo '     "Write a blog post about AI automation"'
 echo '     "Run a dev sprint"'
+echo ""
+echo "  Optional: watch your departments live in a 3D office"
+echo "     node office/server.mjs   (http://localhost:4317, see office/README.md)"
 echo ""
 echo "Enjoy your AI-powered company!"

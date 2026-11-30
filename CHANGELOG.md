@@ -16,6 +16,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Collaboration between departments.** `(after: #3)` in a plan row waits for row #3; if #3 fails, the row is skipped
 - Audit log of every run and gate verdict in `.company/scripts/logs/events.jsonl`
 - `setup.sh` installs `org/` and `scripts/` into `.company/`
+- **Office screen (optional)** (`office/`). A live 3D office showing each department's state (idle / working /
+  waiting / done / error) from Claude Code HTTP hooks and from `.company/scripts/logs/events.jsonl`, so unattended
+  runs and quality-gate verdicts appear live. Read-only "Today" panel with today's plan and pending approvals.
+  `--demo` plays fake events. Node 18+, no dependencies, localhost only by default; other devices need a token.
+  `setup.sh` copies it into the project
 
 ### Changed
 - CTO, CSO, CMO, CFO, Legal and Publisher agents can use `Glob`, `WebSearch` and `WebFetch`

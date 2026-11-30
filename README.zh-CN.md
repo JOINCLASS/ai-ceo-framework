@@ -101,6 +101,19 @@ AI-CEO Framework 正在运营一家真实的公司。以下是截至 2026-11-11 
 
 `scripts/run-department.sh` 由 cron 或 launchd 启动。需要安装了 PyYAML 的 Python 3。详见 `org/README.md` 和 `steering/daily-plan.md`。
 
+### 办公室画面（`office/`）— 可选
+
+用 3D 办公室实时展示每个部门正在做什么：工作中、等待许可、完成或出错。由 Claude Code 钩子驱动，并读取 `.company/scripts/logs/events.jsonl`，因此无人值守运行和质量关卡的判定（通过的勾选或退回）也会即时显示。只读的 **Today** 面板显示今天的计划和待审批事项。
+
+```bash
+node office/server.mjs          # http://localhost:4317
+node office/server.mjs --demo   # 无需 Claude，播放模拟事件
+```
+
+![办公室画面](docs/office.png)
+
+单个 Node 文件，无依赖，默认只监听 localhost。设置与钩子：[`office/README.md`](office/README.md)（英文）
+
 ### 安装脚本（`setup.sh`）
 
 5 分钟完成安装。运行脚本，回答几个问题，你的 AI-CEO Framework 就上线了。

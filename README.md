@@ -101,6 +101,19 @@ Let departments work without you in the loop, with guardrails:
 
 Run `scripts/run-department.sh` from cron or launchd. Requires Python 3 with PyYAML. Details: `org/README.md`, `steering/daily-plan.md`.
 
+### Office Screen (`office/`) — optional
+
+A live 3D office that shows what each department is doing: working, waiting for permission, done or error. Claude Code hooks drive it, and it tails `.company/scripts/logs/events.jsonl`, so unattended runs and quality-gate verdicts (a check or a send-back) appear as they happen. A read-only **Today** panel shows today's plan and pending approvals.
+
+```bash
+node office/server.mjs          # http://localhost:4317
+node office/server.mjs --demo   # fake events, no Claude needed
+```
+
+![Office screen](docs/office.png)
+
+One Node file, no dependencies, localhost only by default. Setup and hooks: [`office/README.md`](office/README.md).
+
 ### Setup Script (`setup.sh`)
 
 5-minute setup. Run the script, answer a few questions, and your AI-CEO Framework is live.

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-CEO Framework Office</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg1:#eef1f6; --bg2:#cfd6e2; --ink:#1f2733; --sub:#5d6776; --card:rgba(255,255,255,.86); --line:rgba(20,30,50,.10); }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg1:#2a303c; --bg2:#12151b; --ink:#eef1f6; --sub:#a3acba; --card:rgba(34,40,52,.86); --line:rgba(255,255,255,.12); }
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:radial-gradient(ellipse at 50% 30%, var(--bg1), var(--bg2)); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif; }
+  canvas { display:block; position:fixed; top:0; left:0; width:100%; height:100%; touch-action:none; }
+  .top { position:fixed; z-index:2; left:0; right:0; top:0; padding:12px 14px; display:flex; align-items:center; gap:8px; pointer-events:none; }
+  .top h1 { margin:0; font-size:16px; font-weight:700; letter-spacing:.02em; white-space:nowrap; }
+  .badge { font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:#8a94a3; color:#fff; letter-spacing:.06em; }
+  .badge.live { background:#16a34a; } .badge.lost { background:#dc2626; } .badge.demo { background:#7c3aed; }
+  .sum { margin-left:auto; font-size:12px; color:var(--sub); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  .cbtn { pointer-events:auto; font:inherit; font-size:12px; font-weight:700; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:6px 12px; min-height:32px; cursor:pointer; white-space:nowrap; }
+  .cbtn b { display:inline-block; min-width:18px; padding:0 5px; margin-left:4px; border-radius:999px; background:#f0b429; color:#1f2733; font-size:11px; }
+  .cbtn b:empty { display:none; }
+  .dock { position:fixed; z-index:3; left:0; right:0; bottom:0; padding:0 0 calc(10px + env(safe-area-inset-bottom)); }
+  .panel { margin:0 10px 8px; padding:10px 12px; border-radius:14px; background:var(--card); border:1px solid var(--line); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    display:none; max-height:44vh; overflow-y:auto; max-width:620px; box-shadow:0 8px 24px rgba(15,23,42,.14); }
+  .panel.on { display:block; }
+  .panel .h { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:700; }
+  .panel .x { margin-left:auto; border:0; background:none; color:var(--sub); font-size:20px; line-height:1; padding:4px 6px; cursor:pointer; }
+  .panel h5 { margin:10px 0 4px; font-size:12px; color:var(--sub); }
+  .panel .none { font-size:12px; color:var(--sub); margin:4px 0; }
+  .detail .t { font-size:13px; color:var(--sub); margin:4px 0 0; min-height:1.3em; }
+  .cards { display:flex; gap:8px; overflow-x:auto; padding:2px 10px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .cards::-webkit-scrollbar { display:none; }
+  .card { flex:0 0 auto; width:140px; text-align:left; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:14px; padding:9px 10px;
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); cursor:pointer; }
+  .card.sel { outline:2px solid var(--ink); outline-offset:-2px; }
+  .card .n { font-size:13px; font-weight:700; display:flex; align-items:baseline; gap:5px; white-space:nowrap; overflow:hidden; }
+  .card .n .dot { align-self:center; } .card .n small { font-size:10px; font-weight:600; color:var(--sub); overflow:hidden; text-overflow:ellipsis; }
+  .card .s { font-size:12px; font-weight:600; margin-top:3px; }
+  .card .k { font-size:11px; color:var(--sub); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-height:1.3em; }
+  .dot { width:9px; height:9px; border-radius:50%; flex:0 0 auto; }
+  /* Live log beside each character */
+  #tags { position:fixed; inset:0; pointer-events:none; z-index:1; }
+  .tag { position:absolute; left:0; top:0; pointer-events:auto; cursor:pointer; padding:5px 9px; border-radius:8px; background:rgba(15,23,42,.86); color:#d1fae5;
+    font:11px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; box-shadow:0 2px 8px rgba(0,0,0,.18); will-change:transform; }
+  .tag div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tag div:last-child { color:#fff; }
+  .tag.idle { opacity:.62; background:rgba(51,65,85,.82); color:#e2e8f0; }
+  .tag.err { box-shadow:0 0 0 2px #dc2626; }
+  .tag.flash { box-shadow:0 0 0 2px #22c55e, 0 2px 8px rgba(0,0,0,.18); }
+  .tag.none { display:none !important; }
+  .tag.ondesk { text-align:center; padding:3px 5px; font-size:9.5px; line-height:1.35; }
+  .tag.ondesk div { white-space:normal; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; word-break:break-all; }
+  .tag.ondesk.idle { display:none !important; }
+  .livelog { max-height:26vh; overflow-y:auto; margin-top:8px; padding:6px 8px; border-radius:10px; background:rgba(15,23,42,.88); color:#d1fae5;
+    font:11.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .livelog .ln { white-space:pre-wrap; word-break:break-word; }
+  .livelog .ln b { color:#86efac; font-weight:400; margin-right:6px; }
+  .livelog .ln.new { animation:flash 1.2s ease-out; }
+  @keyframes flash { from { background:rgba(134,239,172,.25); } to { background:transparent; } }
+  /* Links list */
+  .lnl .r { display:flex; gap:8px; align-items:baseline; padding:5px 0; border-bottom:1px solid var(--line); cursor:pointer; font-size:12.5px; }
+  .lnl .r b { font-weight:600; color:var(--sub); font-variant-numeric:tabular-nums; flex:0 0 auto; }
+  .lnl .r i { font-style:normal; font-weight:700; white-space:nowrap; }
+  .lnl .r span { color:var(--sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* Today: plan rows and pending approvals */
+  .goal { font-size:12.5px; margin:6px 0 2px; }
+  .row { font-size:12px; margin:6px 0; padding:6px 8px; border-radius:10px; border:1px solid var(--line); }
+  .row .st { display:inline-block; font-size:10px; font-weight:700; padding:1px 7px; border-radius:999px; margin-right:6px; background:var(--line); color:var(--sub); }
+  .row .st.doing { background:rgba(37,99,235,.14); color:#2563eb; } .row .st.done { background:rgba(22,163,74,.14); color:#16a34a; }
+  .row .st.awaiting-approval { background:rgba(240,180,41,.25); color:#92400e; } .row .st.failed { background:rgba(220,38,38,.14); color:#dc2626; }
+  .row .dp { font-weight:700; margin-right:6px; }
+  .row .r { margin-top:3px; color:var(--sub); }
+  .aq { font-size:12px; margin:6px 0; padding:2px 0 2px 10px; border-left:3px solid #f0b429; }
+  .aq .id { font:11px ui-monospace,Menlo,monospace; color:var(--sub); margin-right:6px; }
+  /* Toasts and connect box */
+  .toasts { position:fixed; z-index:8; top:56px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; gap:6px; width:min(420px, calc(100% - 24px)); pointer-events:none; }
+  .toast { pointer-events:auto; cursor:pointer; padding:9px 12px; border-radius:12px; background:rgba(15,23,42,.92); color:#fff; font-size:13px; line-height:1.5; box-shadow:0 8px 24px rgba(0,0,0,.2); animation:tin .25s ease-out; word-break:break-all; }
+  .toast small { display:block; color:#cbd5e1; font-size:11px; }
+  @keyframes tin { from { opacity:0; transform:translateY(-6px); } }
+  .connect { position:fixed; z-index:6; left:10px; right:10px; top:56px; max-width:440px; margin:0 auto; padding:12px 14px; border-radius:14px; background:var(--card); border:1px solid var(--line); font-size:13px; line-height:1.6; box-shadow:0 8px 24px rgba(15,23,42,.14); }
+  .connect .in { display:flex; gap:6px; margin-top:8px; }
+  .connect input { font:inherit; font-size:16px; flex:1; min-width:0; padding:7px 10px; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--ink); }
+  .connect button { font:inherit; font-size:13px; font-weight:700; border:0; border-radius:999px; padding:7px 14px; background:#34425e; color:#fff; }
+  @media (max-width:520px) { .top h1 { font-size:14px; } .sum { display:none; } #remoteBtn { display:none !important; } .top .cbtn:first-of-type { margin-left:auto; } }
+  @media (prefers-reduced-motion: reduce) { .livelog .ln.new, .tag, .toast { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top"><h1>AI-CEO Framework Office</h1><span id="badge" class="badge">CONNECTING</span><span id="sum" class="sum"></span>
+  <button id="remoteBtn" class="cbtn" type="button" hidden>Other device</button>
+  <button id="lnBtn" class="cbtn" type="button">Links<b id="lnN"></b></button>
+  <button id="todayBtn" class="cbtn" type="button">Today<b id="aqN"></b></button></div>
+<div id="tags"></div>
+<div id="toasts" class="toasts"></div>
+<div id="connect" class="connect" hidden><b>Not connected</b><br>The office server is not reachable, or this device needs the token. Open the "Other device" link shown on the machine running the server, or paste the token.
+  <div class="in"><input id="connectIn" placeholder="Token" autocomplete="off"><button id="connectSave" type="button">Connect</button></div></div>
+<div class="dock">
+  <div id="lnPanel" class="panel"><div class="h">Delegations between departments<button class="x" data-close="lnPanel" aria-label="Close">×</button></div><div id="lnList" class="lnl"></div></div>
+  <div id="todayPanel" class="panel"><div class="h">Today<button class="x" data-close="todayPanel" aria-label="Close">×</button></div><div id="todayBody"><p class="none">Loading…</p></div></div>
+  <div id="detail" class="panel detail">
+    <div class="h"><span id="dDot" class="dot"></span><span id="dName"></span><span id="dState"></span><button class="x" id="dClose" aria-label="Close">×</button></div>
+    <p class="t" id="dTask"></p>
+    <div class="livelog" id="dLive"></div>
+  </div>
+  <div class="cards" id="cards"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  // ================= Departments =================
+  // id matches the desk ids in server.mjs. Names, colors, looks and seats can be changed freely.
+  var DEPTS = [
+    { id: 'orch',       name: 'Orchestrator', role: 'C-Suite',   color: '#34425e', suit: '#23272f', tie: '#d4a72c', hair: '#2a2422', skin: '#f1cba8', acc: ['tie', 'exec'], pos: [-1.8, -4.3] },
+    { id: 'dev',        name: 'Engineering',  role: 'CTO',       color: '#4f6df5', hair: '#3b2f2a', skin: '#eec39e', acc: ['headphones'],      pos: [1.8, -4.3] },
+    { id: 'sales',      name: 'Sales',        role: 'CSO',       color: '#e2574c', hair: '#1f1b1a', skin: '#f3d0b0', acc: ['tie'],             pos: [-1.8, -1.4] },
+    { id: 'marketing',  name: 'Marketing',    role: 'CMO',       color: '#f08a24', hair: '#6b4226', skin: '#f5d3b5', acc: ['bun'],             pos: [1.8, -1.4] },
+    { id: 'publishing', name: 'Publishing',   role: 'Publisher', color: '#c2417a', hair: '#8b8d92', skin: '#eec39e', acc: ['glasses', 'long'], pos: [-1.8, 1.5] },
+    { id: 'finance',    name: 'Finance',      role: 'CFO',       color: '#2e9e6b', hair: '#2a2422', skin: '#eec39e', acc: ['glasses'],         pos: [1.8, 1.5] },
+    { id: 'legal',      name: 'Legal',        role: 'CLO',       color: '#7a5cc4', hair: '#55504c', skin: '#f1cba8', acc: ['glasses', 'tie'],  pos: [-1.8, 4.4] },
+    { id: 'cs',         name: 'Support',      role: 'CS',        color: '#18a5b8', hair: '#4a3328', skin: '#f3d0b0', acc: ['headset', 'long'], pos: [1.8, 4.4] }
+  ];
+  var STATES = {
+    idle:    { label: 'Idle',    color: '#8a94a3' },
+    working: { label: 'Working', color: '#3b82f6' },
+    waiting: { label: 'Waiting', color: '#f59e0b' },
+    done:    { label: 'Done',    color: '#22c55e' },
+    error:   { label: 'Error',   color: '#ef4444' }
+  };
+  var FONT = '-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif';
+
+  // ================= Access token =================
+  // Pages on the server machine need no token. Another device opens the "Other device" link once
+  // (?token=...), and this browser remembers it.
+  var token = '';
+  try {
+    var qt = new URLSearchParams(location.search).get('token');
+    if (qt) { localStorage.setItem('officeToken', qt); history.replaceState(null, '', location.pathname); }
+    token = localStorage.getItem('officeToken') || '';
+  } catch (e) {}
+  function withToken(p) { return token ? p + '?token=' + encodeURIComponent(token) : p; }
+
+  // ================= Scene =================
+  var canvas = document.getElementById('c');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(30, 1, 0.5, 200);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa3b5, 0.95));
+  var sun = new THREE.DirectionalLight(0xfff3e2, 0.85); sun.position.set(-6, 14, 9); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); var sc = sun.shadow.camera; sc.left = -10; sc.right = 10; sc.top = 10; sc.bottom = -10; sc.near = 1; sc.far = 40;
+  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 4; scene.add(sun);
+
+  function C(hex) { return new THREE.Color(hex).convertSRGBToLinear(); }
+  function mat(hex, rough) { return new THREE.MeshStandardMaterial({ color: C(hex), roughness: rough == null ? 0.75 : rough }); }
+  function mesh(geo, m, x, y, z, parent) { var o = new THREE.Mesh(geo, m); o.position.set(x || 0, y || 0, z || 0); o.castShadow = true; o.receiveShadow = true; if (parent) parent.add(o); return o; }
+  function rbox(w, h, d) { return new THREE.BoxGeometry(w, h, d); }
+
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.16 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  var rug = mesh(new THREE.PlaneGeometry(6.4, 11.6), new THREE.MeshStandardMaterial({ color: C('#ffffff'), roughness: 1, transparent: true, opacity: 0.35 }), 0, 0.005, 0.45, scene); rug.rotation.x = -Math.PI / 2; rug.castShadow = false;
+
+  function textTex(draw, w, h) {
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h);
+    var t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+  }
+  function pill(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function labelSprite(text, color, w, h) { // rounded label used for envelopes and gate badges
+    var cv = document.createElement('canvas'); cv.width = 360; cv.height = 96; var c = cv.getContext('2d');
+    c.fillStyle = color; pill(c, 4, 4, 352, 88, 44); c.fill();
+    c.fillStyle = '#fff'; c.font = '700 38px ' + FONT; c.textBaseline = 'middle'; c.textAlign = 'center';
+    c.fillText(text.length > 16 ? text.slice(0, 16) + '…' : text, 180, 50);
+    var tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true })); sp.scale.set(w || 1.5, h || 0.4, 1); sp.renderOrder = 12; scene.add(sp); return sp;
+  }
+
+  var G = { // shared geometry
+    head: new THREE.SphereGeometry(0.27, 28, 20), hair: new THREE.SphereGeometry(0.287, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.53),
+    eye: new THREE.SphereGeometry(0.03, 10, 8), torso: new THREE.CylinderGeometry(0.2, 0.28, 0.55, 20), sh: new THREE.SphereGeometry(0.22, 20, 14),
+    arm: new THREE.CylinderGeometry(0.065, 0.058, 0.42, 12), hand: new THREE.SphereGeometry(0.072, 12, 10)
+  };
+  var M = { chair: mat('#3d4350'), wood: mat('#cfae84', 0.6), panel: mat('#f4f1ec', 0.8), dark: mat('#262a33', 0.5), lap: mat('#b9c0cc', 0.35), eye: mat('#1d1a19', 0.4), metal: mat('#30343d', 0.4), white: mat('#ffffff', 0.6) };
+
+  function drawPlate(c, w, h, d) { // desk name plate: shrink the name until it fits beside the role
+    c.fillStyle = d.color; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.textBaseline = 'middle';
+    c.font = '600 40px ' + FONT; var roleW = c.measureText(d.role).width, size = 84;
+    c.font = '700 ' + size + 'px ' + FONT;
+    while (size > 40 && c.measureText(d.name).width > w - roleW - 96) { size -= 4; c.font = '700 ' + size + 'px ' + FONT; }
+    c.fillText(d.name, 36, h / 2 + 4);
+    c.font = '600 40px ' + FONT; c.textAlign = 'right'; c.globalAlpha = 0.85; c.fillText(d.role, w - 36, h / 2 + 6);
+  }
+
+  var agents = {}, hitBoxes = [];
+  DEPTS.forEach(function (d) {
+    var g = new THREE.Group(); g.position.set(d.pos[0], 0, d.pos[1]); scene.add(g);
+    var shirt = mat(d.suit || d.color), skin = mat(d.skin, 0.7), hair = mat(d.hair, 0.85);
+    // Chair
+    mesh(rbox(0.52, 0.08, 0.5), M.chair, 0, 0.5, 0, g); mesh(rbox(0.5, 0.62, 0.08), M.chair, 0, 0.84, -0.27, g); mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.46, 8), M.metal, 0, 0.23, 0, g);
+    // Body
+    var body = new THREE.Group(); body.position.y = 0.54; g.add(body);
+    mesh(G.torso, shirt, 0, 0.29, 0, body);
+    var sh = mesh(G.sh, shirt, 0, 0.5, 0, body); sh.scale.set(1.3, 0.55, 1);
+    if (d.acc.indexOf('tie') >= 0) { mesh(rbox(0.07, 0.3, 0.02), mat(d.tie || '#c0392b'), 0, 0.36, 0.215, body).rotation.x = -0.14; mesh(rbox(0.16, 0.1, 0.02), M.white, 0, 0.53, 0.19, body); }
+    if (d.acc.indexOf('exec') >= 0) { // executive: high-back chair, pocket square, pin and a desk flag
+      mesh(rbox(0.6, 0.5, 0.09), M.chair, 0, 1.36, -0.275, g); mesh(rbox(0.07, 0.05, 0.4), M.chair, -0.31, 0.72, -0.05, g); mesh(rbox(0.07, 0.05, 0.4), M.chair, 0.31, 0.72, -0.05, g);
+      mesh(rbox(0.08, 0.045, 0.02), M.white, -0.13, 0.4, 0.222, body); mesh(new THREE.SphereGeometry(0.022, 8, 6), mat('#e8c14a', 0.3), 0.12, 0.44, 0.215, body);
+      mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 6), M.metal, 0.6, 0.96, 0.82, g); mesh(rbox(0.16, 0.1, 0.008), mat(d.tie || d.color, 0.5), 0.52, 1.05, 0.82, g); mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.015, 12), M.metal, 0.6, 0.815, 0.82, g);
+    }
+    // Head
+    var head = new THREE.Group(); head.position.y = 0.86; body.add(head);
+    mesh(G.head, skin, 0, 0, 0, head);
+    var h = mesh(G.hair, hair, 0, 0.005, -0.005, head); h.rotation.x = -0.42;
+    mesh(G.eye, M.eye, -0.095, 0.0, 0.25, head); mesh(G.eye, M.eye, 0.095, 0.0, 0.25, head);
+    mesh(rbox(0.07, 0.014, 0.01), mat('#a8584a'), 0, -0.1, 0.25, head);
+    if (d.acc.indexOf('long') >= 0) { var lh = mesh(new THREE.SphereGeometry(0.27, 20, 14), hair, 0, -0.12, -0.1, head); lh.scale.set(1.08, 1.25, 0.8); }
+    if (d.acc.indexOf('bun') >= 0) mesh(new THREE.SphereGeometry(0.11, 14, 10), hair, 0, 0.3, -0.08, head);
+    if (d.acc.indexOf('glasses') >= 0) {
+      var tg = new THREE.TorusGeometry(0.062, 0.011, 8, 20);
+      mesh(tg, M.dark, -0.095, 0.0, 0.262, head); mesh(tg, M.dark, 0.095, 0.0, 0.262, head); mesh(rbox(0.07, 0.012, 0.012), M.dark, 0, 0.01, 0.268, head);
+    }
+    if (d.acc.indexOf('headphones') >= 0 || d.acc.indexOf('headset') >= 0) {
+      mesh(new THREE.TorusGeometry(0.295, 0.022, 8, 24, Math.PI), M.dark, 0, 0.0, 0, head);
+      var cup = new THREE.CylinderGeometry(0.085, 0.085, 0.06, 16);
+      mesh(cup, M.dark, -0.295, -0.02, 0, head).rotation.z = Math.PI / 2; mesh(cup, M.dark, 0.295, -0.02, 0, head).rotation.z = Math.PI / 2;
+      if (d.acc.indexOf('headset') >= 0) { var boom = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.26, 6), M.dark, -0.25, -0.1, 0.12, head); boom.rotation.x = 1.15; boom.rotation.z = 0.2; mesh(new THREE.SphereGeometry(0.03, 8, 6), M.dark, -0.2, -0.15, 0.24, head); }
+    }
+    // Arms
+    function arm(side) {
+      var p = new THREE.Group(); p.position.set(0.29 * side, 0.5, 0.02); body.add(p);
+      mesh(G.arm, shirt, 0, -0.21, 0, p); mesh(G.hand, skin, 0, -0.45, 0, p); return p;
+    }
+    var aL = arm(-1), aR = arm(1);
+    // Desk, laptop, mug and name plate
+    mesh(rbox(1.5, 0.06, 0.78), M.wood, 0, 0.78, 0.66, g);
+    mesh(rbox(1.5, 0.72, 0.04), mat(d.color), 0, 0.4, 1.03, g);
+    mesh(rbox(0.04, 0.75, 0.74), M.panel, -0.73, 0.385, 0.66, g); mesh(rbox(0.04, 0.75, 0.74), M.panel, 0.73, 0.385, 0.66, g);
+    mesh(rbox(0.46, 0.02, 0.3), M.lap, 0, 0.82, 0.52, g);
+    var lid = new THREE.Group(); lid.position.set(0, 0.83, 0.68); lid.rotation.x = 0.28; g.add(lid);
+    mesh(rbox(0.46, 0.31, 0.018), M.lap, 0, 0.155, 0, lid);
+    var lamp = new THREE.Mesh(new THREE.CircleGeometry(0.06, 20), new THREE.MeshBasicMaterial({ color: 0xffffff })); lamp.position.set(0, 0.16, 0.011); lid.add(lamp);
+    mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.1, 12), mat(d.color, 0.5), 0.52, 0.86, 0.6, g);
+    var plate = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.46), new THREE.MeshBasicMaterial({ map: textTex(function (c, w, hh) { drawPlate(c, w, hh, d); }, 512, 181) }));
+    plate.position.set(0, 0.42, 1.052); g.add(plate);
+    // Status bubble
+    var bcv = document.createElement('canvas'); bcv.width = 320; bcv.height = 112;
+    var btex = new THREE.CanvasTexture(bcv); btex.encoding = THREE.sRGBEncoding;
+    var bub = new THREE.Sprite(new THREE.SpriteMaterial({ map: btex, depthTest: false, transparent: true })); bub.scale.set(1.0, 0.35, 1); bub.position.set(0, 1.86, 0); bub.renderOrder = 10; g.add(bub);
+    // Selection ring and click target
+    var ring = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.13, 48), new THREE.MeshBasicMaterial({ color: C(d.color), transparent: true, opacity: 0.9 })); ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.012, 0.35); ring.visible = false; g.add(ring);
+    var hit = new THREE.Mesh(rbox(1.6, 2.2, 1.5), new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(0, 1.1, 0.4); hit.userData.id = d.id; g.add(hit); hitBoxes.push(hit);
+
+    agents[d.id] = { d: d, g: g, body: body, head: head, aL: aL, aR: aR, lamp: lamp, bub: bub, bcv: bcv, btex: btex, ring: ring,
+      state: 'idle', task: '', since: performance.now(), ph: Math.random() * 10, cur: { l: -0.3, r: -0.3, lz: 0, rz: 0, hx: 0, lean: 0 } };
+    drawBubble(agents[d.id]);
+  });
+
+  function drawBubble(a) {
+    var c = a.bcv.getContext('2d'), S = STATES[a.state]; c.clearRect(0, 0, 320, 112);
+    c.fillStyle = S.color; pill(c, 6, 6, 308, 84, 42); c.fill();
+    c.beginPath(); c.moveTo(144, 88); c.lineTo(160, 110); c.lineTo(176, 88); c.fill();
+    c.fillStyle = '#fff'; c.font = '700 46px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(S.label, 160, 50);
+    a.btex.needsUpdate = true; a.bub.visible = a.state !== 'idle'; a.lamp.material.color.copy(C(S.color));
+  }
+
+  // ================= State updates =================
+  function setStatus(id, state, task) {
+    var a = agents[id]; if (!a || !STATES[state]) return;
+    if (a.state !== state) { a.state = state; a.since = performance.now(); drawBubble(a); renderTag(id); }
+    a.task = task == null ? (state === 'idle' ? '' : a.task) : String(task);
+    renderUI();
+  }
+
+  // ================= Cards and detail panel =================
+  var cardsEl = document.getElementById('cards'), detail = document.getElementById('detail'), selected = null, cardEls = {};
+  var panels = { lnPanel: document.getElementById('lnPanel'), todayPanel: document.getElementById('todayPanel') };
+  DEPTS.forEach(function (d) {
+    var b = document.createElement('button'); b.className = 'card';
+    b.innerHTML = '<div class="n"><span class="dot"></span><b></b><small></small></div><div class="s"></div><div class="k"></div>';
+    b.querySelector('.n b').textContent = d.name; b.querySelector('.n small').textContent = d.role;
+    b.addEventListener('click', function () { select(selected === d.id ? null : d.id); });
+    cardsEl.appendChild(b); cardEls[d.id] = b;
+  });
+  document.getElementById('dClose').addEventListener('click', function () { select(null); });
+  function closePanels() { Object.keys(panels).forEach(function (k) { panels[k].classList.remove('on'); }); }
+  function select(id) {
+    if (id) closePanels();
+    if (id !== selected) fillLive(id);
+    selected = id; DEPTS.forEach(function (d) { agents[d.id].ring.visible = d.id === id; cardEls[d.id].classList.toggle('sel', d.id === id); });
+    if (id) { var p = agents[id].d.pos; goal.tx = p[0] * 0.6; goal.tz = p[1] * 0.6 + 0.3; goal.r = 0.72; cardEls[id].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }
+    else { goal.tx = 0; goal.tz = 0.3; goal.r = 1; }
+    renderUI();
+  }
+  function lastLine(id) { var b = liveBuf[id]; return b && b.length ? b[b.length - 1] : null; }
+  function renderUI() {
+    var n = { working: 0, waiting: 0, error: 0 };
+    DEPTS.forEach(function (d) {
+      var a = agents[d.id], S = STATES[a.state], el = cardEls[d.id], lv = lastLine(d.id); if (n[a.state] != null) n[a.state]++;
+      el.querySelector('.dot').style.background = S.color; el.querySelector('.s').textContent = S.label; el.querySelector('.s').style.color = S.color;
+      var busy = a.state === 'working' || a.state === 'waiting';
+      el.querySelector('.k').textContent = busy ? (a.task || (lv ? lv.text : '')) : (lv ? ago(lv.t) + ': ' + lv.text : '—');
+    });
+    document.getElementById('sum').textContent = n.working + ' working' + (n.waiting ? ' · ' + n.waiting + ' waiting' : '') + (n.error ? ' · ' + n.error + ' error' : '');
+    detail.classList.toggle('on', !!selected);
+    if (!selected) return;
+    var a = agents[selected], S = STATES[a.state];
+    document.getElementById('dDot').style.background = S.color; document.getElementById('dName').textContent = a.d.name + ' (' + a.d.role + ')';
+    var ds = document.getElementById('dState'); ds.textContent = S.label; ds.style.color = S.color;
+    document.getElementById('dTask').textContent = a.task || 'No current task';
+  }
+  function ago(ms) {
+    var m = Math.round((Date.now() - ms) / 60000);
+    return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago';
+  }
+  setInterval(renderUI, 60000); // keep "n min ago" fresh
+
+  // ================= Live log =================
+  var liveBuf = {}, liveEl = document.getElementById('dLive');
+  function hhmm(t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); }
+  function liveLine(e, fresh) {
+    var div = document.createElement('div'); div.className = 'ln' + (fresh ? ' new' : '');
+    var b = document.createElement('b'); b.textContent = hhmm(e.t); div.appendChild(b); div.appendChild(document.createTextNode(e.text));
+    return div;
+  }
+  function fillLive(id) {
+    liveEl.innerHTML = '';
+    var buf = (id && liveBuf[id]) || [];
+    if (!buf.length) { liveEl.textContent = 'Nothing yet. Hooks and unattended runs show up here as they happen.'; return; }
+    buf.forEach(function (e) { liveEl.appendChild(liveLine(e)); });
+    liveEl.scrollTop = liveEl.scrollHeight;
+  }
+  function addLive(e) {
+    (liveBuf[e.id] = liveBuf[e.id] || []).push(e); if (liveBuf[e.id].length > 150) liveBuf[e.id].shift();
+    renderTag(e.id, true); renderUI();
+    if (e.id !== selected) return;
+    if (liveBuf[e.id].length === 1) liveEl.innerHTML = '';
+    var stick = liveEl.scrollHeight - liveEl.scrollTop - liveEl.clientHeight < 30;
+    liveEl.appendChild(liveLine(e, true)); if (stick) liveEl.scrollTop = liveEl.scrollHeight;
+  }
+
+  // ================= Tags beside each character =================
+  // Wide screens: outside the desk (left column to the left, right column to the right).
+  // Narrow screens: on the desk itself, wrapped to the desk width.
+  var tagsEl = document.getElementById('tags'), tagEls = {}, tagV = new THREE.Vector3(), tagC = new THREE.Vector3();
+  DEPTS.forEach(function (d) {
+    var el = document.createElement('div'); el.className = 'tag none';
+    el.addEventListener('click', function () { select(d.id); });
+    tagsEl.appendChild(el); tagEls[d.id] = el;
+  });
+  function renderTag(id, flash) {
+    var el = tagEls[id]; if (!el) return;
+    var buf = liveBuf[id] || [], n = canvas.getBoundingClientRect().width >= 700 ? 3 : 1, st = agents[id].state, last = buf[buf.length - 1];
+    var lines = buf.slice(-n).map(function (e) { return (n > 1 ? hhmm(e.t).slice(0, 5) + ' ' : '') + e.text; });
+    el.classList.toggle('none', !lines.length);
+    el.classList.toggle('idle', st !== 'working' && st !== 'error');
+    el.classList.toggle('err', st === 'error' || !!(last && /failed|error/i.test(last.text)));
+    el.innerHTML = ''; lines.forEach(function (t) { var dv = document.createElement('div'); dv.textContent = t; el.appendChild(dv); });
+    if (flash) { el.classList.add('flash'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('flash'); }, 1500); }
+  }
+  function placeTags() {
+    var rc = canvas.getBoundingClientRect(), wide = rc.width >= 700;
+    if (wide !== placeTags.wide) { placeTags.wide = wide; DEPTS.forEach(function (d) { renderTag(d.id); }); }
+    var px = function (v) { return rc.left + (v.x + 1) / 2 * rc.width; }, py = function (v) { return rc.top + (1 - v.y) / 2 * rc.height; };
+    DEPTS.forEach(function (d) {
+      var el = tagEls[d.id];
+      el.classList.toggle('ondesk', !wide);
+      if (!wide) {
+        tagV.set(d.pos[0] - 0.78, 0.8, d.pos[1] + 0.62).project(camera); tagC.set(d.pos[0] + 0.78, 0.8, d.pos[1] + 0.62).project(camera);
+        el.style.maxWidth = el.style.width = Math.round(px(tagC) - px(tagV)) + 'px';
+        el.style.transform = 'translate(' + Math.round(px(tagV)) + 'px,' + Math.round(py(tagV)) + 'px) translate(0,-12%)';
+        return;
+      }
+      var outward = d.pos[0] < 0 ? -1 : 1;
+      tagV.set(d.pos[0] + outward * 0.95, 1.3, d.pos[1] + 0.2).project(camera);
+      var x = px(tagV);
+      el.style.width = '';
+      el.style.maxWidth = Math.round(outward < 0 ? Math.min(260, x - rc.left - 8) : Math.min(260, rc.right - x - 8)) + 'px';
+      el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(py(tagV)) + 'px) translate(' + (outward < 0 ? '-100%' : '0') + ',-50%)';
+    });
+  }
+
+  // ================= Toasts =================
+  var toastsEl = document.getElementById('toasts');
+  function toast(text, sub, onClick) {
+    var t = document.createElement('div'); t.className = 'toast'; t.textContent = text;
+    if (sub) { var s2 = document.createElement('small'); s2.textContent = sub; t.appendChild(s2); }
+    t.onclick = function () { t.remove(); if (onClick) onClick(); };
+    toastsEl.appendChild(t); while (toastsEl.children.length > 3) toastsEl.firstChild.remove();
+    setTimeout(function () { t.remove(); }, 6000);
+  }
+  function deptName(id) { return agents[id] ? agents[id].d.name : id; }
+
+  // ================= Delegations (an arc and an envelope from desk to desk) =================
+  var linkAnims = [], openLines = {};
+  function deskPoint(id) { var d = agents[id].d; return new THREE.Vector3(d.pos[0], 1.7, d.pos[1] + 0.2); }
+  function linkCurve(from, to) {
+    var a = deskPoint(from), b = deskPoint(to), m = a.clone().lerp(b, 0.5); m.y += 1.2 + a.distanceTo(b) * 0.18;
+    return new THREE.QuadraticBezierCurve3(a, m, b);
+  }
+  function syncOpenLines(open) { // a dashed line stays while a delegation is still running
+    var keep = {};
+    (open || []).forEach(function (l) {
+      if (l.from === l.to || !agents[l.from] || !agents[l.to]) return;
+      var k = l.from + '>' + l.to; keep[k] = 1; if (openLines[k]) return;
+      var g = new THREE.BufferGeometry().setFromPoints(linkCurve(l.from, l.to).getPoints(48));
+      var line = new THREE.Line(g, new THREE.LineDashedMaterial({ color: C(agents[l.from].d.color), dashSize: 0.16, gapSize: 0.1, transparent: true, opacity: 0.45, depthTest: false }));
+      line.computeLineDistances(); line.renderOrder = 9; scene.add(line); openLines[k] = line;
+    });
+    Object.keys(openLines).forEach(function (k) { if (!keep[k]) { scene.remove(openLines[k]); delete openLines[k]; } });
+  }
+  var lnList = document.getElementById('lnList'), lnN = document.getElementById('lnN'), lnUnread = 0;
+  function addLinkRow(l, fresh) {
+    var r = document.createElement('div'); r.className = 'r';
+    var b = document.createElement('b'); b.textContent = hhmm(l.t).slice(0, 5);
+    var i = document.createElement('i'); i.textContent = deptName(l.from) + ' → ' + deptName(l.to); i.style.color = agents[l.from] ? agents[l.from].d.color : '';
+    var sp = document.createElement('span'); sp.textContent = (l.kind === 'report' ? 'Report: ' : 'Request: ') + l.task + (l.agent ? ' (' + l.agent + ')' : '');
+    r.appendChild(b); r.appendChild(i); r.appendChild(sp); r.onclick = function () { select(l.to); };
+    lnList.insertBefore(r, lnList.firstChild); while (lnList.children.length > 40) lnList.removeChild(lnList.lastChild);
+    if (fresh && !panels.lnPanel.classList.contains('on')) { lnUnread++; lnN.textContent = lnUnread; }
+  }
+  function playLink(l) {
+    addLinkRow(l, true);
+    syncOpenLines(l.open);
+    if (l.from === l.to || !agents[l.from] || !agents[l.to]) return;
+    var color = l.kind === 'report' ? '#16a34a' : agents[l.from].d.color, curve = linkCurve(l.from, l.to);
+    var tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.035, 6, false), new THREE.MeshBasicMaterial({ color: C(color), transparent: true, opacity: 0.9, depthTest: false }));
+    tube.renderOrder = 9; scene.add(tube);
+    linkAnims.push({ curve: curve, line: tube, env: labelSprite('✉ ' + (l.kind === 'report' ? 'Report' : l.task), color), start: performance.now() });
+  }
+  function updateLinks(now) {
+    linkAnims = linkAnims.filter(function (a) {
+      var k = (now - a.start) / 2200;
+      if (k < 1) { var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; a.env.position.copy(a.curve.getPoint(e)).add(new THREE.Vector3(0, 0.25, 0)); return true; }
+      if (a.env) { scene.remove(a.env); a.env = null; }
+      var f = 1 - (k - 1) / 2; if (f > 0) { a.line.material.opacity = 0.9 * f; return true; }
+      scene.remove(a.line); return false;
+    });
+  }
+
+  // ================= Quality gate (a check or a send-back badge over the desk) =================
+  var gateFx = [];
+  function playGate(gt) {
+    if (!agents[gt.id]) return;
+    var plan = gt.plan ? ' #' + gt.plan : '';
+    var sp = labelSprite(gt.pass ? '✓ Gate passed' + plan : '↩ Sent back' + plan, gt.pass ? '#16a34a' : '#d97706', 1.3, 0.35);
+    gateFx.push({ sp: sp, id: gt.id, start: performance.now() });
+    toast(deptName(gt.id) + (gt.pass ? ': quality gate passed' : ': sent back by the quality gate') + plan, gt.reason || '', function () { select(gt.id); });
+  }
+  function updateGates(now) {
+    gateFx = gateFx.filter(function (f) {
+      var k = (now - f.start) / 3500, p = agents[f.id].d.pos;
+      if (k >= 1) { scene.remove(f.sp); return false; }
+      f.sp.position.set(p[0], 2.3 + k * 0.5, p[1]); f.sp.material.opacity = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+      return true;
+    });
+  }
+
+  // ================= Today: plan and pending approvals (read-only) =================
+  var todayBody = document.getElementById('todayBody'), aqN = document.getElementById('aqN');
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function renderToday(j) {
+    todayBody.innerHTML = '';
+    var plan = j.plan;
+    todayBody.appendChild(el('h5', '', 'Plan ' + plan.date + (plan.rows.length ? ' (' + plan.rows.length + ' rows)' : '')));
+    if (plan.goal) todayBody.appendChild(el('p', 'goal', 'Goal: ' + plan.goal));
+    if (!plan.exists) todayBody.appendChild(el('p', 'none', 'No plan for today in .company/daily-plan/.'));
+    plan.rows.forEach(function (r) {
+      var row = el('div', 'row');
+      row.appendChild(el('span', 'st ' + r.state, r.state));
+      row.appendChild(el('span', 'dp', '#' + r.no + ' ' + r.dept));
+      row.appendChild(document.createTextNode(r.task));
+      var meta = [r.doneWhen && 'done when: ' + r.doneWhen, r.result && 'result: ' + r.result].filter(Boolean).join(' · ');
+      if (meta) row.appendChild(el('div', 'r', meta));
+      row.onclick = function () { if (agents[r.dept]) select(r.dept); };
+      todayBody.appendChild(row);
+    });
+    todayBody.appendChild(el('h5', '', 'Pending approvals (' + j.approvals.length + ')'));
+    if (!j.approvals.length) todayBody.appendChild(el('p', 'none', 'Nothing is waiting for approval.'));
+    j.approvals.forEach(function (a) {
+      var d = el('div', 'aq'); if (a.id) d.appendChild(el('span', 'id', a.id)); d.appendChild(document.createTextNode(a.title)); todayBody.appendChild(d);
+    });
+    aqN.textContent = j.approvals.length || '';
+  }
+  function loadToday() {
+    fetch(withToken('panel'), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(renderToday).catch(function (e) { todayBody.innerHTML = ''; todayBody.appendChild(el('p', 'none', 'Could not load: ' + e.message)); });
+  }
+  function toggle(id) {
+    var on = !panels[id].classList.contains('on'); closePanels(); select(null);
+    panels[id].classList.toggle('on', on); return on;
+  }
+  document.getElementById('todayBtn').onclick = function () { if (toggle('todayPanel')) loadToday(); };
+  document.getElementById('lnBtn').onclick = function () { if (toggle('lnPanel')) { lnUnread = 0; lnN.textContent = ''; } };
+  document.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = function () { panels[b.dataset.close].classList.remove('on'); }; });
+  setInterval(function () { if (live) loadToday(); }, 30000);
+
+  // ================= Live connection (server.mjs /events) =================
+  var badge = document.getElementById('badge'), connectEl = document.getElementById('connect'), live = false;
+  function apply(m) {
+    if (m.agents) {
+      Object.keys(m.agents).forEach(function (k) { setStatus(k, m.agents[k].state, m.agents[k].task || ''); });
+      if (m.live) Object.keys(m.live).forEach(function (k) { liveBuf[k] = m.live[k].slice(); renderTag(k); });
+      if (m.links) { syncOpenLines(m.links.open); lnList.innerHTML = ''; m.links.history.forEach(function (l) { addLinkRow(l, false); }); }
+      if (m.demo) { badge.textContent = 'DEMO'; badge.className = 'badge demo'; }
+      if (selected) fillLive(selected);
+    } else if (m.id) setStatus(m.id, m.state, m.task);
+    else if (m.live) addLive(m.live);
+    else if (m.link) playLink(m.link);
+    else if (m.gate) playGate(m.gate);
+  }
+  function connect() {
+    var es = new EventSource(withToken('events'));
+    es.onopen = function () { live = true; connectEl.hidden = true; badge.textContent = 'LIVE'; badge.className = 'badge live'; loadToday(); };
+    es.onmessage = function (e) { try { apply(JSON.parse(e.data)); } catch (err) { console.warn(err); } };
+    es.onerror = function () {
+      if (live) { badge.textContent = 'RECONNECTING'; badge.className = 'badge lost'; return; } // EventSource retries by itself
+      es.close(); badge.textContent = 'OFFLINE'; badge.className = 'badge lost'; connectEl.hidden = false;
+      setTimeout(connect, 5000);
+    };
+  }
+  document.getElementById('connectSave').onclick = function () {
+    var v = document.getElementById('connectIn').value.trim(); if (!v) return;
+    try { localStorage.setItem('officeToken', v); } catch (e) {} location.reload();
+  };
+  // On the server machine, offer the link for another device (only when the server listens beyond localhost)
+  fetch('local-token', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j || !j.remoteUrl) return;
+    var rb = document.getElementById('remoteBtn'); rb.hidden = false;
+    rb.onclick = function () {
+      try { navigator.clipboard.writeText(j.remoteUrl); } catch (e) {}
+      toast('Open this link on another device on the same network (copied)', j.remoteUrl);
+    };
+  }).catch(function () {});
+
+  // ================= Camera =================
+  var cur = { th: 1.5708, ph: 0.74, r: 1, tx: 0, tz: 0.3 }, goal = { th: 1.5708, ph: 0.74, r: 1, tx: 0, tz: 0.3 }, baseR = 20;
+  function resize() {
+    var w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+    baseR = Math.max(27, 11.6 / (w / h));
+    camera.setViewOffset(w, h, 0, w < 700 ? h * 0.07 : h * 0.09, w, h); camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize); resize();
+  var pts = {}, lastD = 0, moved = 0, ray = new THREE.Raycaster();
+  canvas.addEventListener('pointerdown', function (e) { canvas.setPointerCapture(e.pointerId); pts[e.pointerId] = [e.clientX, e.clientY]; lastD = 0; moved = 0; });
+  canvas.addEventListener('pointermove', function (e) {
+    var p = pts[e.pointerId]; if (!p) return; var ids = Object.keys(pts), dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy);
+    if (ids.length === 1) { goal.th += dx * 0.006; goal.ph = Math.min(1.45, Math.max(0.15, goal.ph - dy * 0.006)); }
+    p[0] = e.clientX; p[1] = e.clientY;
+    if (ids.length === 2) { var A = pts[ids[0]], B = pts[ids[1]], dd = Math.hypot(A[0] - B[0], A[1] - B[1]); if (lastD) goal.r = Math.min(1.6, Math.max(0.35, goal.r * lastD / dd)); lastD = dd; }
+  });
+  function up(e) {
+    if (pts[e.pointerId] && moved < 8 && Object.keys(pts).length === 1) {
+      var rc = canvas.getBoundingClientRect(), v = new THREE.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1); ray.setFromCamera(v, camera);
+      var hit = ray.intersectObjects(hitBoxes)[0]; select(hit ? (hit.object.userData.id === selected ? null : hit.object.userData.id) : null);
+    }
+    delete pts[e.pointerId]; lastD = 0;
+  }
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', function (e) { delete pts[e.pointerId]; });
+  canvas.addEventListener('wheel', function (e) { e.preventDefault(); goal.r = Math.min(1.6, Math.max(0.35, goal.r * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+
+  // ================= Animation =================
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000), t = now / 1000; last = now; var k = 1 - Math.pow(0.0005, dt);
+    DEPTS.forEach(function (d) {
+      var a = agents[d.id], c = a.cur, p = t + a.ph, el = (now - a.since) / 1000;
+      var T = { l: -0.3, r: -0.3, lz: 0, rz: 0, hx: 0, lean: 0 }, hy = Math.sin(p * 0.35) * 0.08, hop = 0, addL = 0, addR = 0, wave = 0, lampK = 1;
+      if (a.state === 'working') { T.l = T.r = -1.12; T.hx = 0.16; T.lean = 0.06; addL = Math.sin(p * 15) * 0.07; addR = Math.sin(p * 15 + 2.1) * 0.07; hy = Math.sin(p * 0.9) * 0.08; lampK = 0.75 + 0.25 * Math.sin(p * 6); }
+      else if (a.state === 'waiting') { T.r = -2.85; T.hx = -0.12; wave = Math.sin(p * 6) * 0.28; hy = 0; lampK = 0.6 + 0.4 * Math.sin(p * 4); }
+      else if (a.state === 'done') { T.l = T.r = -2.8; T.lz = -0.45; T.rz = 0.45; T.hx = -0.15; hy = 0; if (el < 2.4) hop = Math.abs(Math.sin(el * 7)) * 0.09; }
+      else if (a.state === 'error') { T.l = T.r = -0.15; T.hx = 0.5; T.lean = 0.16; hy = Math.sin(p * 9) * 0.06 * Math.max(0, 1 - el / 3); lampK = Math.sin(p * 8) > 0 ? 1 : 0.25; }
+      c.l = lerp(c.l, T.l, k); c.r = lerp(c.r, T.r, k); c.lz = lerp(c.lz, T.lz, k); c.rz = lerp(c.rz, T.rz, k); c.hx = lerp(c.hx, T.hx, k); c.lean = lerp(c.lean, T.lean, k);
+      a.aL.rotation.set(c.l + addL, 0, c.lz); a.aR.rotation.set(c.r + addR, 0, c.rz + wave);
+      a.head.rotation.set(c.hx, lerp(a.head.rotation.y, hy, k), 0); a.body.rotation.x = c.lean;
+      a.body.position.y = 0.54 + hop + Math.sin(p * 1.6) * 0.004;
+      a.bub.position.y = 1.86 + hop + Math.sin(p * 2) * 0.02;
+      var s = a.state === 'waiting' ? 1 + Math.sin(p * 6) * 0.05 : 1; a.bub.scale.set(1.0 * s, 0.35 * s, 1);
+      a.lamp.material.color.copy(C(STATES[a.state].color)).multiplyScalar(lampK);
+    });
+    var kc = 1 - Math.pow(0.002, dt); for (var key in cur) cur[key] = lerp(cur[key], goal[key], kc);
+    var r = baseR * cur.r, sp = Math.sin(cur.ph);
+    camera.position.set(cur.tx + r * sp * Math.cos(cur.th), 0.9 + r * Math.cos(cur.ph), cur.tz + r * sp * Math.sin(cur.th));
+    camera.lookAt(cur.tx, 0.9, cur.tz);
+    updateLinks(now); updateGates(now);
+    renderer.render(scene, camera); placeTags(); requestAnimationFrame(frame);
+  }
+
+  renderUI(); connect(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "hooks": {
+    "UserPromptSubmit":  [{ "hooks": [{ "type": "http", "url": "http://127.0.0.1:4317/hook", "timeout": 2 }] }],
+    "PreToolUse":        [{ "matcher": "Agent|Task", "hooks": [{ "type": "http", "url": "http://127.0.0.1:4317/hook", "timeout": 2 }] }],
+    "PostToolUse":       [{ "hooks": [{ "type": "http", "url": "http://127.0.0.1:4317/hook", "timeout": 2 }] }],
+    "PermissionRequest": [{ "hooks": [{ "type": "http", "url": "http://127.0.0.1:4317/hook", "timeout": 2 }] }],
+    "PermissionDenied":  [{ "hooks": [{ "type": "http", "url": "http://127.0.0.1:4317/hook", "timeout": 2 }] }],
+    "SubagentStart":     [{ "hooks": [{ "type": "http", "url": "http://127.0.0.1:4317/hook", "timeout": 2 }] }],
+    "SubagentStop":      [{ "hooks": [{ "type": "http", "url": "http://127.0.0.1:4317/hook", "timeout": 2 }] }],
+    "Stop":              [{ "hooks": [{ "type": "http", "url": "http://127.0.0.1:4317/hook", "timeout": 2 }] }],
+    "StopFailure":       [{ "hooks": [{ "type": "http", "url": "http://127.0.0.1:4317/hook", "timeout": 2 }] }]
+  }
+}
