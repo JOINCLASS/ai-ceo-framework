@@ -8,7 +8,7 @@
 
 ## 用 Claude Code 运营你的整个公司
 
-**15 个 AI 智能体 + 5 个生产级技能 + 审批流水线。一人公司，大部分业务由自动化完成。**
+**15 个 AI 智能体 + 6 个生产级技能 + 审批流水线。一人公司，大部分业务由自动化完成。**
 
 ---
 
@@ -23,7 +23,7 @@ AI-CEO Framework 正在运营一家真实的公司。以下是截至 2026-11-11 
 | 定时任务 | **32 个** | 运行中的 `launchd` 任务 |
 | 管理部门 | **11 个** | 开发、市场、销售、财务、法务、客户成功、人力、出版、增长、咨询、商务拓展 |
 | 本仓库提供的 AI 智能体 | **15 个** | `agents/` 中的文件 |
-| 本仓库提供的可复用技能 | **5 个** | `skills/` 中的目录 |
+| 本仓库提供的可复用技能 | **6 个** | `skills/` 中的目录 |
 
 运行成本为 Claude Code Max 订阅加上无头运行的按量计费。按量部分并不固定，随着自动化的增加而增长。
 
@@ -59,7 +59,7 @@ AI-CEO Framework 正在运营一家真实的公司。以下是截至 2026-11-11 
 | **Morning Digest** | 每日简报 | 汇总各部门状态，生成 CEO 早间摘要 |
 | **Setup Wizard** | 初始化向导 | 以问答形式完成初始设置，自动生成全部配置文件 |
 
-### 5 个技能（`skills/`）
+### 6 个技能（`skills/`）
 
 可复用、可调用的技能定义，供智能体在执行特定任务时调用。
 
@@ -70,6 +70,7 @@ AI-CEO Framework 正在运营一家真实的公司。以下是截至 2026-11-11 
 | `polish-content` | 博客内容的编辑打磨与质量提升 |
 | `upgrade-automation` | 检测 Claude Code 新功能并升级你的自动化体系 |
 | `generate-cover` | 使用 HTML+CSS+Playwright 生成书籍封面 |
+| `ai-ceo-command-execution` | `/ai-ceo:init`、`morning`、`status`、`approve`、`reject` 的执行步骤（从 `CLAUDE.md` 中拆出，仅在使用时加载） |
 
 ### 编排器（`CLAUDE.md`）
 
@@ -264,7 +265,7 @@ your-project/
       cmo-agent.md
       ...
     skills/
-      validate-hypothesis/SKILL.md   # 5 个技能定义
+      validate-hypothesis/SKILL.md   # 6 个技能定义
       write-blog/SKILL.md
       ...
   .company/

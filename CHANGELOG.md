@@ -23,6 +23,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `setup.sh` copies it into the project
 
 ### Changed
+- **`CLAUDE.md` is smaller.** The step-by-step flows for `/ai-ceo:init`, `morning`, `status`,
+  `approve` and `reject` moved to the new skill `skills/ai-ceo-command-execution/SKILL.md`, which
+  loads only when one of these commands runs (201 -> 149 lines loaded at every session start).
+  Based on #6 by @Wadakai-97
 - CTO, CSO, CMO, CFO, Legal and Publisher agents can use `Glob`, `WebSearch` and `WebFetch`
   (agents run with `--agent` are limited to the tools in their frontmatter)
 

@@ -8,7 +8,7 @@
 
 ## Claude Code で会社経営を丸ごと自動化
 
-**15のAIエージェント + 5つの本番スキル + 承認パイプライン。ひとり会社の業務の大半を自動化。**
+**15のAIエージェント + 6つの本番スキル + 承認パイプライン。ひとり会社の業務の大半を自動化。**
 
 ---
 
@@ -23,7 +23,7 @@ AI-CEO Framework は実際の会社を運営しています。以下は2026-11-1
 | 定期実行ジョブ | **32本** | 稼働中の `launchd` エージェント |
 | 管理部門数 | **11部門** | 開発、マーケティング、営業、財務、法務、CS、HR、出版、グロース、コンサルティング、事業開発 |
 | 配布しているAIエージェント | **15** | `agents/` 内のファイル |
-| 配布している再利用スキル | **5** | `skills/` 内のディレクトリ |
+| 配布している再利用スキル | **6** | `skills/` 内のディレクトリ |
 
 運用コストは Claude Code Max プランと、ヘッドレス実行の従量課金です。従量分は固定ではなく、自動化を増やすにつれて増えています。
 
@@ -59,7 +59,7 @@ CEO1人。従業員ゼロ。経営チームはすべてClaude Codeが担う。
 | **Morning Digest** | デイリーブリーフィング | 全部門の状態を収集し、CEOへ朝のダイジェストを生成 |
 | **Setup Wizard** | オンボーディング | インタビュー形式のセットアップ、初期設定ファイルを自動生成 |
 
-### 5つのスキル (`skills/`)
+### 6つのスキル (`skills/`)
 
 エージェントが特定のタスクを実行するために呼び出す、再利用可能なスキル定義。
 
@@ -70,6 +70,7 @@ CEO1人。従業員ゼロ。経営チームはすべてClaude Codeが担う。
 | `polish-content` | ブログ記事の編集・品質改善 |
 | `upgrade-automation` | Claude Codeの新機能を検出し、自動化をアップグレード |
 | `generate-cover` | HTML+CSS+Playwrightによる書籍カバー画像生成 |
+| `ai-ceo-command-execution` | `/ai-ceo:init`・`morning`・`status`・`approve`・`reject` の手順（使うときだけ読み込むよう `CLAUDE.md` から分離） |
 
 ### Orchestrator (`CLAUDE.md`)
 
@@ -264,7 +265,7 @@ your-project/
       cmo-agent.md
       ...
     skills/
-      validate-hypothesis/SKILL.md         # 5つのスキル定義
+      validate-hypothesis/SKILL.md         # 6つのスキル定義
       write-blog/SKILL.md
       ...
   .company/
