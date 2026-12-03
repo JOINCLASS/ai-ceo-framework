@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-03
+
 ### Added
 - **Unattended departments (optional).** `org/*.yaml` defines each department's agent, model, effort,
   allowed/denied tools, a per-run time limit and acceptance criteria. `scripts/run-department.sh <dept>`
@@ -31,6 +33,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (agents run with `--agent` are limited to the tools in their frontmatter)
 
 ### Fixed
+- **Quality gate could pass a cut-off or hollow verdict.** It took a `VERDICT:` line from anywhere in the
+  reply, so a reply cut off after an early `VERDICT: pass` passed. It now reads only the last non-blank line
+  (anything else is "no verdict", and the row stays done as before). The gate now asks for `[MUST-FIX]` at the
+  start of each problem line, and a `pass` with a `[MUST-FIX]` line left in the reply becomes a reject with that
+  reason. Thanks to a reader comment on our Qiita article for pointing this out
 - **Skills were never loaded.** Claude Code reads skills as `skills/<name>/SKILL.md`
   directories, but the framework shipped them as flat `.md` files and `setup.sh`
   copied them flat. Every user who ran `setup.sh` ended up with five skills that
@@ -83,5 +90,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Interactive setup script** with cross-platform support (macOS + Linux)
 - **Multi-language README** (English, Japanese, Chinese)
 
-[Unreleased]: https://github.com/JOINCLASS/ai-ceo-framework/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/JOINCLASS/ai-ceo-framework/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/JOINCLASS/ai-ceo-framework/releases/tag/v1.1.0
 [1.0.0]: https://github.com/JOINCLASS/ai-ceo-framework/releases/tag/v1.0.0
