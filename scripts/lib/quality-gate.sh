@@ -3,7 +3,7 @@
 # It receives only the plan row (task, done-when, result) and the department's quality_gate, never the
 # worker's conversation, so the worker cannot pass its own work by self-assessment.
 # A first reject sends the row back to "todo" with the reason; a second reject marks it "failed".
-# If no verdict comes back (claude failed, no verdict line), the row stays "done". The gate never blocks work.
+# If no verdict comes back (claude failed, last line is not a verdict), the row stays "done". The gate never blocks work.
 # Usage: quality-gate.sh <dept> <plan row number> <quality gate items, one per line>
 set -uo pipefail
 
@@ -35,11 +35,20 @@ Verdict:
 - pass if the done-when condition is met and nothing violates the quality gate
 - reject if the deliverable is missing, part of the done-when condition is unfinished, or a gate item is violated
 - do not reject over matters of taste; only for problems that must be fixed
+- start every line that names a problem that must be fixed with [MUST-FIX]
 
-End with exactly one of these as the last line:
+End with exactly one of these as the last line, and write nothing after it:
 VERDICT: pass
 VERDICT: reject: <what must be fixed, in one sentence>
-" 2>/dev/null | grep -E '^VERDICT: ' | tail -1)
+" 2>/dev/null)
+
+# Read the verdict from the last non-blank line only. Picking a verdict line from anywhere in the output
+# would pass a reply that was cut off after an early "pass".
+# A "pass" with a [MUST-FIX] line still in the output is a hollow pass: treat it as a reject with that reason.
+must_fix=$(printf '%s\n' "$verdict" | grep -E '^[[:space:]]*([-*][[:space:]]*)?\[MUST-FIX\]' | head -1 \
+  | sed -E 's/^[[:space:]]*([-*][[:space:]]*)?\[MUST-FIX\][[:space:]]*//')
+verdict=$(printf '%s\n' "$verdict" | grep -v '^[[:space:]]*$' | tail -1 | tr -d '\r' | sed 's/[[:space:]]*$//')
+[ "$verdict" = "VERDICT: pass" ] && [ -n "$must_fix" ] && verdict="VERDICT: reject: $must_fix"
 
 case "$verdict" in
   "VERDICT: pass") python3 "$LIB/daily-plan.py" gate "$num" pass ;;
